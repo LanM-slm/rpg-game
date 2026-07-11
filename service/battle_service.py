@@ -1,54 +1,5 @@
-from abc import ABC, abstractmethod
 import random
-
-class Character(ABC):
-    def __init__(self, level=1, health=100):
-        self.level = level
-        self.health = health
-    @abstractmethod
-    def deffend(self):
-        pass
-    @abstractmethod
-    def attack(self):
-        pass
-    @abstractmethod
-    def __repr__(self):
-        return f'Level: {self.level}\nHealth: {self.health}'
-
-class Enemy(Character):
-    def deffend(self):
-        pass
-    def attack(self):
-        pass
-    def choice_enemy(self):
-        enemy = random.choice(['Monster', 'Enemy'])
-        return enemy
-    def __repr__(self):
-        pass
-
-class Mage(Character):
-    def deffend(self):
-        pass
-    def attack(self):
-        pass
-    def __repr__(self):
-        pass
-
-class Warrior(Character):
-    def deffend(self):
-        pass
-    def attack(self):
-        pass
-    def __repr__(self):
-        pass
-
-class Archer(Character):
-    def deffend(self):
-        pass
-    def attack(self):
-        pass
-    def __repr__(self):
-        pass
+from utils.utils_json import write_lvl
 
 class Battle:
     def first_start(self):
@@ -70,8 +21,8 @@ class Battle:
             except KeyboardInterrupt:
                 print('\nBye bye!')
                 exit()
-    def mage(self, mage, enemy):
-        self.user(enemy, mage)
+    def mage(self, mage, enemy, level_list):
+        self.user(enemy, mage, level_list)
     def archer(self, archer, enemy):
         self.user(enemy, archer)
     def warrior(self, warrior, enemy):
@@ -98,7 +49,11 @@ class Battle:
         print('Maximal level: 10')
         obj.level += 1
         print(f"Level up! Enemy's level: {obj.level}")
-    def user(self, enemy, obj):
+    def find_idx(self, level_list, obj):
+        for idx, el in enumerate(level_list):
+            if el == obj.to_dict():
+                return idx   
+    def user(self, enemy, obj, level_list):
         bot = enemy.choice_enemy()
         print(f'{obj.__class__.__name__} vs {bot}')
         print('The game has begun!')
@@ -129,9 +84,25 @@ class Battle:
             print(f'You: 0 vs Bot:{enemy.health}')
             print('Game over!')
             self.level_up_monster(enemy)
+            if __class__.__name__ not in level_list:
+                ml = {enemy.__class__.__name__:enemy.level}
+                level_list.append(ml)
+            else:
+                obj.level = obj.level + 1
+                idx = self.find_idx(level_list, obj)
+                level_list[idx] = obj.__dict__
+            write_lvl(level_list)
         else:
             print(f'You: {obj.health} vs Bot: 0')
             print('You win!')
             self.level_up_user(obj)
+            if __class__.__name__ not in level_list:
+                ml = {obj.__class__.__name__:enemy.level}
+                level_list.append(ml)
+            else:
+                obj.level = obj.level + 1
+                idx = self.find_idx(level_list, obj)
+                level_list[idx] = obj.__dict__
+            write_lvl(level_list)
     
     
